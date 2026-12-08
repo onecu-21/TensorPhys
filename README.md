@@ -1,6 +1,6 @@
 # TensorPhys
 
-RK4로 만든 N-body 데이터를 학습한 신경망 대리 모델. https://onecu.dev
+RK4로 만든 N-body 데이터를 학습한 신경망 대리 모델. https://onecu-21.github.io/TensorPhys/
 
 ```
 .venv/Scripts/python train.py        # 데이터 생성 + 학습 + web/public/weights.json 내보내기
