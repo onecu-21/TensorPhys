@@ -1,0 +1,122 @@
+data: 1600000 train / 80000 val samples, 16s
+iter 3000: train 0.0519 val 0.0439 (31s)
+iter 6000: train 0.0298 val 0.0233 (40s)
+iter 9000: train 0.0251 val 0.0230 (50s)
+iter 12000: train 0.0168 val 0.0159 (61s)
+iter 15000: train 0.0128 val 0.0115 (71s)
+iter 18000: train 0.0087 val 0.0083 (81s)
+iter 21000: train 0.0074 val 0.0090 (90s)
+iter 24000: train 0.0054 val 0.0055 (100s)
+iter 27000: train 0.0051 val 0.0046 (110s)
+iter 30000: train 0.0045 val 0.0046 (119s)
+{
+  "n=2": {
+    "1": {
+      "median_position_error": 2.0086511653971684e-07,
+      "p90_position_error": 2.2035392248653807e-06,
+      "median_energy_drift": 2.5884182832669467e-06
+    },
+    "10": {
+      "median_position_error": 8.396114026254509e-06,
+      "p90_position_error": 0.00010512297012610361,
+      "median_energy_drift": 2.885684443754144e-05
+    },
+    "50": {
+      "median_position_error": 0.00027882109861820936,
+      "p90_position_error": 0.003481136867776513,
+      "median_energy_drift": 0.0005467646406032145
+    },
+    "100": {
+      "median_position_error": 0.0021100048907101154,
+      "p90_position_error": 0.020075010135769844,
+      "median_energy_drift": 0.0025746941100806
+    },
+    "200": {
+      "median_position_error": 0.011147703975439072,
+      "p90_position_error": 0.07996170967817307,
+      "median_energy_drift": 0.005413265433162451
+    }
+  },
+  "n=3": {
+    "1": {
+      "median_position_error": 5.596544951913529e-07,
+      "p90_position_error": 4.272389560355805e-06,
+      "median_energy_drift": 3.7486920518858824e-06
+    },
+    "10": {
+      "median_position_error": 2.5531593564664945e-05,
+      "p90_position_error": 0.0003687460848595947,
+      "median_energy_drift": 4.980450830771588e-05
+    },
+    "50": {
+      "median_position_error": 0.0017294499557465315,
+      "p90_position_error": 0.016968118026852608,
+      "median_energy_drift": 0.0017812701407819986
+    },
+    "100": {
+      "median_position_error": 0.012186652980744839,
+      "p90_position_error": 0.12935250997543335,
+      "median_energy_drift": 0.0038161135744303465
+    },
+    "200": {
+      "median_position_error": 0.07987355440855026,
+      "p90_position_error": 0.501621425151825,
+      "median_energy_drift": 0.007024332880973816
+    }
+  },
+  "n=5": {
+    "1": {
+      "median_position_error": 1.3323583516466897e-06,
+      "p90_position_error": 1.156395683210576e-05,
+      "median_energy_drift": 6.3165252868202515e-06
+    },
+    "10": {
+      "median_position_error": 0.0001016064707073383,
+      "p90_position_error": 0.0015916152624413371,
+      "median_energy_drift": 0.00016127176058944315
+    },
+    "50": {
+      "median_position_error": 0.008786565624177456,
+      "p90_position_error": 0.07482990622520447,
+      "median_energy_drift": 0.0035012613516300917
+    },
+    "100": {
+      "median_position_error": 0.08069491386413574,
+      "p90_position_error": 0.467285692691803,
+      "median_energy_drift": 0.00665641576051712
+    },
+    "200": {
+      "median_position_error": 0.5084733963012695,
+      "p90_position_error": 1.100100040435791,
+      "median_energy_drift": 0.01102832704782486
+    }
+  },
+  "n=8": {
+    "1": {
+      "median_position_error": 2.8914644190081162e-06,
+      "p90_position_error": 2.5915067453752272e-05,
+      "median_energy_drift": 1.2432175026333425e-05
+    },
+    "10": {
+      "median_position_error": 0.0002753091976046562,
+      "p90_position_error": 0.005256494972854853,
+      "median_energy_drift": 0.00033766537671908736
+    },
+    "50": {
+      "median_position_error": 0.02829691767692566,
+      "p90_position_error": 0.22370828688144684,
+      "median_energy_drift": 0.006037343293428421
+    },
+    "100": {
+      "median_position_error": 0.30973976850509644,
+      "p90_position_error": 0.7008630633354187,
+      "median_energy_drift": 0.010258208028972149
+    },
+    "200": {
+      "median_position_error": 0.8422515392303467,
+      "p90_position_error": 1.461095929145813,
+      "median_energy_drift": 0.01961887814104557
+    }
+  }
+}
+done in 126s

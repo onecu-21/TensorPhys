@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N-body 물리 AI</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  p { color: #9da7b3; margin: 4px 0 12px; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  canvas { width: 100%; aspect-ratio: 1; background: #010409; border: 1px solid #30363d; border-radius: 8px; }
+  h2 { font-size: 14px; margin: 0 0 4px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  button, select { background: #21262d; color: inherit; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
+  textarea, pre { width: 100%; box-sizing: border-box; background: #010409; color: #e6edf3; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, monospace; }
+  textarea { height: 220px; }
+  pre { max-height: 280px; overflow: auto; white-space: pre-wrap; }
+  #stats { font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .views { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>N-body 물리 AI</h1>
+  <p>RK4 시뮬레이션 결과를 학습한 신경망이 다음 상태를 추론합니다. 추론은 이 브라우저 안에서 실행됩니다. N-body는 혼돈계라서 시간이 지나면 두 궤적은 갈라집니다.</p>
+
+  <div class="views">
+    <div><h2>RK4 (정답)</h2><canvas id="rk" width="600" height="600"></canvas></div>
+    <div><h2>AI 추론</h2><canvas id="ai" width="600" height="600"></canvas></div>
+  </div>
+
+  <div class="bar">
+    <select id="preset">
+      <option value="binary">쌍성 (2체)</option>
+      <option value="figure8" selected>8자 궤도 (3체)</option>
+      <option value="star">별과 행성 (4체)</option>
+      <option value="random">랜덤 (5체)</option>
+    </select>
+    <button id="play">일시정지</button>
+    <button id="reset">처음부터</button>
+    <span id="stats"></span>
+  </div>
+
+  <h2>입력 JSON</h2>
+  <textarea id="input" spellcheck="false"></textarea>
+  <div class="bar">
+    <button id="apply">화면에 적용</button>
+    <button id="call">추론 실행 (JSON → JSON)</button>
+  </div>
+  <h2>출력 JSON</h2>
+  <pre id="output">추론을 실행하면 여기에 표시됩니다.</pre>
+</main>
+<script type="module">
+import { aiStep, energy, loadModel, makeState, predict, rk4Step } from "./nbody.js";
+
+const $ = (id) => document.getElementById(id);
+const model = loadModel(await (await fetch("./weights.json")).json());
+const COLORS = ["#58a6ff", "#f78166", "#7ee787", "#d2a8ff", "#e3b341", "#ff7b72", "#a5d6ff", "#ffa657"];
+
+const body = (m, p, v) => ({ m, p, v });
+const presets = {
+  binary: () => [body(1, [-0.6, 0], [0, -0.6]), body(1, [0.6, 0], [0, 0.6])],
+  figure8: () => [
+    body(1, [-0.97, 0.243], [0.466, 0.432]),
+    body(1, [0.97, -0.243], [0.466, 0.432]),
+    body(1, [0, 0], [-0.932, -0.864]),
+  ],
+  star: () => [
+    body(2, [0, 0], [0, -0.07]),
+    body(0.2, [0.7, 0], [0, 1.65]),
+    body(0.2, [-1.15, 0], [0, -1.3]),
+    body(0.2, [0, 1.6], [-1.1, 0]),
+  ],
+  random: () => {
+    const r = () => +(Math.random() * 2 - 1).toFixed(3);
+    const bodies = Array.from({ length: 5 }, () => body(+(0.3 + Math.random()).toFixed(2), [r(), r()], [r() * 0.6, r() * 0.6]));
+    // Remove the drift of the centre of mass so the system stays on screen.
+    const total = bodies.reduce((a, b) => a + b.m, 0);
+    for (const key of ["p", "v"]) {
+      for (const k of [0, 1]) {
+        const mean = bodies.reduce((a, b) => a + b.m * b[key][k], 0) / total;
+        for (const b of bodies) b[key][k] = +(b[key][k] - mean).toFixed(3);
+      }
+    }
+    return bodies;
+  },
+};
+
+let sims, trails, time, e0, running = true;
+
+function parseInput() {
+  const input = JSON.parse($("input").value);
+  const ok = Array.isArray(input.bodies) && input.bodies.length >= 2 && input.bodies.length <= model.maxBodies &&
+    input.bodies.every((b) => b.m > 0 && Array.isArray(b.p) && Array.isArray(b.v));
+  if (!ok) throw new Error(`bodies는 2~${model.maxBodies}개이고 각각 m, p, v가 필요합니다`);
+  return input;
+}
+
+function restart() {
+  let input;
+  try { input = parseInput(); } catch (err) { $("output").textContent = String(err.message); return; }
+  sims = { rk: makeState(input.bodies), ai: makeState(input.bodies) };
+  trails = { rk: [], ai: [] };
+  time = 0;
+  e0 = energy(model, sims.rk);
+}
+
+function loadPreset() {
+  const bodies = presets[$("preset").value]();
+  const lines = bodies.map((b) => "    " + JSON.stringify(b)).join(",\n");
+  $("input").value = `{\n  "bodies": [\n${lines}\n  ],\n  "steps": 100,\n  "every": 20,\n  "compare": true\n}`;
+  restart();
+}
+
+function draw(key) {
+  const canvas = $(key), g = canvas.getContext("2d"), s = sims[key];
+  const px = (x) => 300 + x * 130, py = (y) => 300 - y * 130;
+  g.clearRect(0, 0, 600, 600);
+  trails[key].push(Float64Array.from(s.x));
+  if (trails[key].length > 150) trails[key].shift();
+  for (let i = 0; i < s.n; i++) {
+    g.strokeStyle = g.fillStyle = COLORS[i];
+    g.globalAlpha = 0.45;
+    g.beginPath();
+    for (const x of trails[key]) g.lineTo(px(x[3 * i]), py(x[3 * i + 1]));
+    g.stroke();
+    g.globalAlpha = 1;
+    g.beginPath();
+    g.arc(px(s.x[3 * i]), py(s.x[3 * i + 1]), 4 + 4 * Math.cbrt(s.m[i]), 0, 2 * Math.PI);
+    g.fill();
+  }
+}
+
+function tick() {
+  if (sims) {
+    if (running) {
+      rk4Step(model, sims.rk);
+      aiStep(model, sims.ai);
+      time += model.dt;
+      draw("rk");
+      draw("ai");
+      const { rk, ai } = sims;
+      let err = 0;
+      for (let i = 0; i < rk.n; i++) {
+        err += Math.hypot(rk.x[3 * i] - ai.x[3 * i], rk.x[3 * i + 1] - ai.x[3 * i + 1], rk.x[3 * i + 2] - ai.x[3 * i + 2]);
+      }
+      $("stats").textContent =
+        `t=${time.toFixed(2)} · 평균 위치 오차 ${(err / rk.n).toFixed(4)} · AI 에너지 변화 ${(energy(model, ai) - e0).toFixed(4)}`;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+$("preset").onchange = loadPreset;
+$("reset").onclick = restart;
+$("apply").onclick = restart;
+$("play").onclick = () => {
+  running = !running;
+  $("play").textContent = running ? "일시정지" : "재생";
+};
+$("call").onclick = () => {
+  try {
+    $("output").textContent = JSON.stringify(predict(model, JSON.parse($("input").value)), null, 1);
+  } catch (err) {
+    $("output").textContent = String(err.message);
+  }
+};
+
+loadPreset();
+tick();
+</script>
+</body>
+</html>
