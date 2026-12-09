@@ -49,3 +49,16 @@ node cpp/check.mjs                                           # 브라우저 구�
 
 입력을 배열 `[{...}, {...}]`로 주면 여러 시스템을 병렬 계산. 장치는 SYCL 기본 선택(`ONEAPI_DEVICE_SELECTOR`로 변경).
 CPU(Core Ultra 5 250K Plus)에서만 확인함. 시스템 1000개 배치에서 3체 약 83만, 8체 약 11만 system-step/s.
+
+### GPU (RTX 5070 / Intel 내장 그래픽)
+
+`cpp/build-gpu.sh`: SPIR-V + NVIDIA sm_120을 한 바이너리에 빌드. Intel oneAPI 2026.2에는 NVIDIA 지원이 없어서
+`intel/llvm` nightly(CUDA 어댑터 포함)와 pip의 `nvidia-cuda-nvcc`, `nvidia-nvvm`(ptxas, libdevice)을 사용함.
+`ONEAPI_DEVICE_SELECTOR=cuda:gpu` / `level_zero:gpu`로 장치 선택. 브라우저 구현과 출력 차이는 두 장치 모두 1e-5 미만.
+
+| 장치 | system-step/s (3체 / 8체, 시스템 2만 개 배치) |
+|---|---|
+| RTX 5070 | 약 2840만 / 약 475만 |
+| Intel 내장 그래픽 | 약 69만 / 약 8만 |
+| CPU (Core Ultra 5 250K Plus) | 약 72만 / 약 8만 |
+

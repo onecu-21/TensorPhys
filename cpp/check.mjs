@@ -12,9 +12,10 @@ const systems = [2, 3, 5, 8].map((n) => ({
   steps: 21, every: 10, compare: true,
 }));
 
+// `node cpp/check.mjs wsl [shell command]`: run the binary inside WSL; the default command uses the oneAPI build.
 const command = process.argv[2] === "wsl"
   ? ["wsl", ["-d", "Ubuntu", "--cd", "/mnt/c/dev/nbody-ai", "--", "bash", "-c",
-      "source /opt/intel/oneapi/setvars.sh >/dev/null && cpp/build/tensorphys web/public/weights.json"]]
+      process.argv[3] ?? "source /opt/intel/oneapi/setvars.sh >/dev/null && cpp/build/tensorphys web/public/weights.json"]]
   : ["cpp/build/tensorphys", ["web/public/weights.json"]];
 const output = JSON.parse(execFileSync(command[0], command[1], { input: JSON.stringify(systems), stdio: ["pipe", "pipe", "inherit"] }));
 
