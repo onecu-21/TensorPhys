@@ -1,0 +1,25 @@
+name: Verify 1B release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (a draft is fine)
+        required: true
+permissions:
+  contents: write  # needed to download assets of a draft release
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install safetensors numpy
+      - run: gh release download "$TAG" --pattern '*.safetensors' --dir model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+      - run: python -u verify.py model/tensorphys-1b-fp16.safetensors

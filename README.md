@@ -22,3 +22,16 @@ PyTorch는 CUDA 휠로 설치: `pip install torch --index-url https://download.p
 - bodies 2~8개, p/v는 2D 또는 3D, steps 1~2000 (1 step = 0.025)
 - compare=true면 같은 조건의 RK4 결과(`rk4`)도 함께 반환
 - G=1, softening 0.15. 정확도는 `metrics.json` 참고
+
+## 벤치마크
+
+- `bench.py`: 학습 방법 비교 → `bench/results.md`
+- `sweep.py`: PairNet 크기 비교 → `bench/sweep.md`
+
+중력 N-body에서는 AI 없는 수치해석(RK4 2회, Leapfrog 4회)이 모든 학습 모델보다 정확했음.
+
+## 1B 모델
+
+1.007B 파라미터 PairNet(`big.py`). 브라우저 배포가 불가능한 크기라 GitHub Release로 제공하며 `predict.py`로 실행.
+5천 파라미터 배포 모델보다 정확도가 낮음.
+
