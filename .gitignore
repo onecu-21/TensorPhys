@@ -6,3 +6,4 @@ release/
 bench/*.pt
 bench/js_*.json
 *.log
+cpp/build/

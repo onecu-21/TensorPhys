@@ -35,3 +35,17 @@ PyTorch는 CUDA 휠로 설치: `pip install torch --index-url https://download.p
 1.007B 파라미터 PairNet(`big.py`). 브라우저 배포가 불가능한 크기라 GitHub Release로 제공하며 `predict.py`로 실행.
 5천 파라미터 배포 모델보다 정확도가 낮음.
 
+
+## C++ / oneAPI (SYCL)
+
+`cpp/tensorphys.cpp`: 웹과 같은 5천 파라미터 모델, 같은 JSON 입출력 (float32).
+
+```bash
+bash cpp/build.sh                                            # icpx 필요
+source /opt/intel/oneapi/setvars.sh
+cpp/build/tensorphys web/public/weights.json < input.json
+node cpp/check.mjs                                           # 브라우저 구현과 출력 비교
+```
+
+입력을 배열 `[{...}, {...}]`로 주면 여러 시스템을 병렬 계산. 장치는 SYCL 기본 선택(`ONEAPI_DEVICE_SELECTOR`로 변경).
+CPU(Core Ultra 5 250K Plus)에서만 확인함. 시스템 1000개 배치에서 3체 약 83만, 8체 약 11만 system-step/s.
